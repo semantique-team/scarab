@@ -1,6 +1,6 @@
 # SCARAB
 
-> Open-source **Software & AI Engineering** skills and code-review agents grounded in *The Pragmatic Programmer*, *Clean Code*, and harness engineering — built for **[Dragonfly](https://github.com/semantique-team/dragonfly)** and compatible with **Claude Code**, **OpenCode**, **Antigravity**, and **Codex**.
+> Open-source, **language-agnostic** **Software & AI Engineering** skills and agents grounded in *The Pragmatic Programmer*, *Clean Code*, security hygiene, anti-AI-slop, and harness engineering — compatible with **Dragonfly**, **Claude Code**, **OpenCode**, **Antigravity**, and **Codex**.
 
 Zero third-party runtime dependencies: every helper script uses Python 3.10+ stdlib only, and `install.sh` uses POSIX `sh`.
 
@@ -8,39 +8,41 @@ Zero third-party runtime dependencies: every helper script uses Python 3.10+ std
 - **Sister repo (small local AI models):** [mantis](https://github.com/semantique-team/mantis)
 - **License:** [Apache-2.0](LICENSE)
 - **Playbook:** [docs/engineering-playbook.md](docs/engineering-playbook.md)
-- **Dragonfly guide:** [docs/dragonfly-guide.md](docs/dragonfly-guide.md)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
 ## Why SCARAB
 
-MANTIS gives coding agents discipline for small local ML models. SCARAB gives them discipline for **building software and AI harnesses** — starting with **Dragonfly**:
+SCARAB works for **any repository and any programming language**. It gives coding agents concrete, checkable discipline against the most common software and AI engineering failures:
 
-- **Tangled changes & leaky abstractions** instead of orthogonal modules with explicit contracts.
-- **Unreadable, deeply nested code** and silent error swallowing instead of clean, cohesive functions.
-- **Unbounded queues, panics, and locks across `.await`** in async and systems code.
-- **Vibe-based prompt and tool changes** shipped without bounded output contracts, cache stability, or eval runs.
-- **Shallow code reviews** full of vague style nits instead of severity-ranked findings grounded in real failure modes.
+- **Hardcoded constants & magic literals** mixed into business logic instead of separated config and named constants with units.
+- **Plaintext API keys & leaked secrets** committed in source code, tests, configs, or logs.
+- **AI slop** — bloated single-use wrappers, comments that restate the next line, speculative abstractions, filler prose, and fake fallbacks.
+- **Blind debugging** and missing root-cause regression tests.
+- **Unbounded queues, buffers, payloads, missing observability, and silent error catches**.
+- **Prompt injection, context rot, runaway LLM costs, and vibe-based changes** shipped without structured output validation or eval gates.
 
 ---
 
 ## Engineering Flow
 
 ```text
-0. design-orthogonality-and-contracts -> design brief (scope, contracts, invariants, reversibility)
-1. clean-code-and-readability         -> cohesive code, shallow nesting, check_complexity.py
-2. defensive-systems-and-concurrency  -> bounded resources, no unwrap/lock-await, scan_hazards.py
-3. testing-and-refactoring            -> deterministic tests, safe refactors, snapshot review
-4. code-review-and-diff-hygiene       -> severity-ranked review report, clean commits
-   ── AI / harness track ──
-5. prompt-and-tool-design             -> stable cache prefix, strict schemas, output caps
-6. agent-evals-and-gates              -> pre-registered eval gate, compare_eval_runs.py
+0. design-orthogonality-and-contracts -> constants/config, contracts, API evolution, deps, patterns
+1. clean-code-and-readability         -> cohesive code, anti-AI-slop, check_complexity.py
+2. security-and-bounds                -> zero secrets, bounds, structured logging, scan_hazards.py
+3. debugging-and-root-cause           -> reproduce, isolate (bisect), root-cause fix
+4. testing-and-refactoring            -> deterministic tests, safe refactors, snapshot review
+5. code-review-and-diff-hygiene       -> severity-ranked review report, clean commits
+   ── AI engineering track ──
+6. prompt-and-tool-design             -> cache prefix, strict schemas, structured outputs, trust bounds
+7. context-and-cost-engineering       -> context hierarchy, grounding, model routing, fallbacks
+8. agent-evals-and-gates              -> pre-registered eval gate, compare_eval_runs.py
    ── sign-off ──
-7. release-and-perf-discipline         -> fmt/clippy/test, machine-recorded benches, doc sync
+9. release-and-perf-discipline         -> quality gates, Big-O/profiling, benches, doc sync
 ```
 
-See [docs/engineering-playbook.md](docs/engineering-playbook.md) for the full workflow and [docs/dragonfly-guide.md](docs/dragonfly-guide.md) for Dragonfly-specific usage.
+See [docs/engineering-playbook.md](docs/engineering-playbook.md) for the full workflow and failure routing.
 
 ---
 
@@ -48,14 +50,16 @@ See [docs/engineering-playbook.md](docs/engineering-playbook.md) for the full wo
 
 | Stage | Skill | Track | Script (stdlib) | Purpose |
 | --- | --- | --- | --- | --- |
-| 0 | `design-orthogonality-and-contracts` | Software | — | Lock scope, module boundaries, DRY, Design by Contract, invariants, and reversibility before coding. |
-| 1 | `clean-code-and-readability` | Software | `scripts/check_complexity.py` | Keep names crisp, functions cohesive, nesting shallow, and error paths explicit. |
-| 2 | `defensive-systems-and-concurrency` | Software | `scripts/scan_hazards.py` | Bound queues/buffers/caches, prevent locks across `.await`, and remove panics outside tests. |
-| 3 | `testing-and-refactoring` | Software | — | Protect behavior with deterministic tests, small green refactors, and eye-reviewed snapshots. |
-| 4 | `code-review-and-diff-hygiene` | Software | — | Deliver severity-ranked findings with concrete fixes and clean single-purpose commits. |
-| 5 | `prompt-and-tool-design` | AI Eng | — | Design minimal cache-friendly prompts, strict tool schemas, output caps, and actionable errors. |
-| 6 | `agent-evals-and-gates` | AI Eng | `scripts/compare_eval_runs.py` | Pre-register eval gates, compare JSONL runs against baselines, and avoid small-suite noise traps. |
-| 7 | `release-and-perf-discipline` | Release | — | Run full quality gates, record machine specs for perf claims, and sync living docs. |
+| 0 | `design-orthogonality-and-contracts` | Software | — | Separate constants/config; DRY, contracts, design patterns, API evolution, dependency hygiene. |
+| 1 | `clean-code-and-readability` | Software | `scripts/check_complexity.py` | Crisp names, cohesive functions, shallow nesting, and strict anti-AI-slop discipline. |
+| 2 | `security-and-bounds` | Software | `scripts/scan_hazards.py` | Zero plaintext secrets, bounded resources, timeouts, and structured observability/logging. |
+| 3 | `debugging-and-root-cause` | Software | — | Reproduce first, isolate faults (`git bisect`), fix root causes, lock with regression tests. |
+| 4 | `testing-and-refactoring` | Software | — | Deterministic tests, edge cases, small green refactors, and eye-reviewed snapshots. |
+| 5 | `code-review-and-diff-hygiene` | Software | — | Severity-ranked findings across SE & AI quality, concrete fixes, and single-purpose commits. |
+| 6 | `prompt-and-tool-design` | AI Eng | — | Minimal cache-friendly prompts, strict tool schemas, structured outputs, prompt-injection safety. |
+| 7 | `context-and-cost-engineering` | AI Eng | — | Context budget, anti-context-rot, verifiable grounding, model routing, timeouts, fallbacks. |
+| 8 | `agent-evals-and-gates` | AI Eng | `scripts/compare_eval_runs.py` | Pre-register eval gates, compare JSONL runs against baselines, avoid small-suite noise traps. |
+| 9 | `release-and-perf-discipline` | Release | — | Quality gates, Big-O & profiling pragmatics, machine-recorded benches, doc sync. |
 
 Each skill is self-contained: copying a single `skills/<skill-id>/` directory into another repository leaves its instructions, references, templates, and script fully functional.
 
@@ -67,30 +71,25 @@ Custom subagents follow the markdown + YAML frontmatter format understood by **D
 
 | Agent | Mode | Tools | Purpose |
 | --- | --- | --- | --- |
-| `code-reviewer` | Read-only | `Read, Grep, Glob, Bash` | Senior reviewer applying *Clean Code*, *Pragmatic Programmer*, correctness, and test checks. |
-| `architecture-reviewer` | Read-only | `Read, Grep, Glob` | Audits orthogonality, DRY, contracts, reversibility, YAGNI, and design-doc drift. |
-| `systems-auditor` | Read-only | `Read, Grep, Glob, Bash` | Audits Rust/systems safety: panics, locks across `.await`, bounds, timeouts, and cancellation. |
-| `ai-engineer` | Read-only | `Read, Grep, Glob, Bash` | Audits prompts, tool schemas, output caps, compaction, cache stability, and eval coverage. |
-| `refactor-coach` | Mutating | `Read, Grep, Glob, Edit, Write, Bash` | Performs minimal, behavior-preserving *Clean Code* refactors backed by tests. |
-| `dragonfly-reviewer` | Read-only | `Read, Grep, Glob, Bash` | Dedicated reviewer enforcing Dragonfly `AGENTS.md`, crate boundaries, Semantique style, and gates. |
+| `software-engineer` | Mutating | `Read, Grep, Glob, Edit, Write, Bash` | Builds and refactors clean, language-agnostic code with separated constants, security hygiene, and zero AI slop. |
+| `ai-engineer` | Mutating | `Read, Grep, Glob, Edit, Write, Bash` | Designs and audits AI engineering code: prompts, tool schemas, output caps, cache stability, secrets, and evals. |
+| `code-reviewer` | Read-only | `Read, Grep, Glob, Bash` | Reviews both Software and AI Engineering quality: correctness, secrets, constants, Clean Code, anti-AI-slop, bounds, and tests. |
 
 ---
 
 ## Install
 
-Clone SCARAB and run `install.sh` from your target repository (for `--scope project`) or anywhere (for `--scope global`):
+Clone SCARAB and run `install.sh` from any target repository (for `--scope project`) or anywhere (for `--scope global`):
 
 ```sh
 git clone https://github.com/semantique-team/scarab.git
-cd /path/to/dragonfly
+cd /path/to/your-repo
 
 # Preview first (no files touched)
 /path/to/scarab/install.sh --target dragonfly --dry-run
 
-# Install both skills (.agents/skills/) and agents (.dragonfly/agents/) into Dragonfly
+# Install both skills and agents into your client
 /path/to/scarab/install.sh --target dragonfly
-
-# Other clients
 /path/to/scarab/install.sh --target opencode
 /path/to/scarab/install.sh --target claude
 /path/to/scarab/install.sh --target antigravity     # skills only
@@ -98,9 +97,9 @@ cd /path/to/dragonfly
 /path/to/scarab/install.sh --target all             # deduplicated
 
 # Global install, copy mode, or single skill/agent
-/path/to/scarab/install.sh --target dragonfly --scope global
-/path/to/scarab/install.sh --target dragonfly --mode copy --skill clean-code-and-readability
-/path/to/scarab/install.sh --target dragonfly --mode copy --agent dragonfly-reviewer
+/path/to/scarab/install.sh --target claude --scope global
+/path/to/scarab/install.sh --target dragonfly --mode copy --skill security-and-bounds
+/path/to/scarab/install.sh --target dragonfly --mode copy --agent code-reviewer
 ```
 
 Default destination paths:
@@ -108,7 +107,7 @@ Default destination paths:
 | Client | Skills (project / global) | Agents (project / global) |
 | --- | --- | --- |
 | Dragonfly | `.agents/skills` / `~/.agents/skills` | `.dragonfly/agents` / `~/.config/dragonfly/agents` |
-| OpenCode | `.opencode/skills` / `~/.config/opencode/skills` | `.opencode/agents` / `~/.config/opencode/agents` |
+| OpenCode | `.opencode/skills` / `~/.opencode/skills` | `.opencode/agents` / `~/.opencode/agents` |
 | Claude Code | `.claude/skills` / `~/.claude/skills` | `.claude/agents` / `~/.claude/agents` |
 | Antigravity | `.agents/skills` / `~/.gemini/config/skills` | *(skills only)* |
 | Codex | `.agents/skills` / `~/.agents/skills` | *(skills only)* |

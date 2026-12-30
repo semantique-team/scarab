@@ -12,15 +12,9 @@ README_PATH = ROOT / "README.md"
 
 KEBAB_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REQUIRED_KEYS = {"name", "description", "tools", "model"}
-READ_ONLY_AGENTS = {
-    "code-reviewer",
-    "architecture-reviewer",
-    "systems-auditor",
-    "ai-engineer",
-    "dragonfly-reviewer",
-}
+READ_ONLY_AGENTS = {"code-reviewer"}
 MUTATING_TOOLS = {"edit", "write", "applypatch", "apply_patch"}
-EXPECTED_AGENTS = READ_ONLY_AGENTS | {"refactor-coach"}
+EXPECTED_AGENTS = {"software-engineer", "ai-engineer", "code-reviewer"}
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -51,14 +45,13 @@ class AgentsSchemaTest(unittest.TestCase):
     def test_agent_frontmatter_and_read_only_tools(self) -> None:
         for agent_file in sorted(AGENTS_DIR.glob("*.md")):
             meta, body = parse_frontmatter(agent_file.read_text(encoding="utf-8"))
-            self.assertEqual(set(meta.keys()), REQUIRED_KEYS, f"keys mismatch in {agent_file}")
-            self.assertEqual(meta["name"], agent_file.stem, f"name mismatch in {agent_file}")
-            self.assertTrue(meta["description"], f"empty description in {agent_file}")
-            self.assertTrue(body.strip(), f"empty body in {agent_file}")
+            self.assertEqual(set(meta.keys()), REQUIRED_KEYS)
+            self.assertEqual(meta["name"], agent_file.stem)
+            self.assertTrue(meta["description"])
+            self.assertTrue(body.strip())
             tools = {t.strip().lower() for t in meta["tools"].split(",") if t.strip()}
             if agent_file.stem in READ_ONLY_AGENTS:
-                overlap = tools & MUTATING_TOOLS
-                self.assertFalse(overlap, f"read-only agent {agent_file.stem} has mutating tools: {overlap}")
+                self.assertFalse(tools & MUTATING_TOOLS)
 
     def test_readme_roster_matches_agents_dir(self) -> None:
         readme = README_PATH.read_text(encoding="utf-8")
