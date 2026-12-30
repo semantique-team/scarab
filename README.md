@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-white.png">
+  <img src="docs/assets/logo.png" alt="SCARAB icon" width="96" height="96">
+</picture>
+
 # SCARAB
 
 > Open-source, **language-agnostic** **Software & AI Engineering** skills and agents grounded in *The Pragmatic Programmer*, *Clean Code*, security hygiene, anti-AI-slop, and harness engineering — compatible with **Dragonfly**, **Claude Code**, **OpenCode**, **Antigravity**, and **Codex**.

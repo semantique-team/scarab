@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="elytra-clip">
+      <path d="M -134 -26 C -144 108, -108 262, 0 302 C 108 262, 144 108, 134 -26 Z"/>
+    </clipPath>
+    <clipPath id="pronotum-clip">
+      <path d="M -118 -72 C -126 -142, -78 -178, 0 -178 C 78 -178, 126 -142, 118 -72 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Pure white background -->
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Thick solid black outer frame matching reference -->
+  <rect x="28" y="28" width="968" height="968" fill="none" stroke="#000000" stroke-width="56"/>
+
+  <!-- Scarab beetle tilted 45 deg toward upper-right -->
+  <g transform="translate(512 512) rotate(45)">
+    <!-- Six thick angular bent legs (symmetrical, rounded tips) -->
+    <g fill="none" stroke="#000000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Front pair -->
+      <path d="M -98 -108 L -185 -148 L -215 -235 L -178 -285"/>
+      <path d="M  98 -108 L  185 -148 L  215 -235 L  178 -285"/>
+
+      <!-- Middle pair -->
+      <path d="M -126 -4 L -235 -18 L -290 62 L -268 128"/>
+      <path d="M  126 -4 L  235 -18 L  290 62 L  268 128"/>
+
+      <!-- Rear pair -->
+      <path d="M -112 124 L -215 162 L -246 258 L -196 318"/>
+      <path d="M  112 124 L  215 162 L  246 258 L  196 318"/>
+
+      <!-- Short bent scarab antennae -->
+      <path d="M -52 -232 L -102 -268 L -126 -312" stroke-width="26"/>
+      <path d="M  52 -232 L  102 -268 L  126 -312" stroke-width="26"/>
+
+      <!-- Short curved frontal mandibles / horns -->
+      <path d="M -30 -258 L -48 -314 L -24 -342" stroke-width="28"/>
+      <path d="M  30 -258 L  48 -314 L  24 -342" stroke-width="28"/>
+    </g>
+
+    <!-- Head -->
+    <ellipse cx="0" cy="-212" rx="68" ry="50" fill="#000000"/>
+
+    <!-- Pronotum (wide armored shield) -->
+    <path d="M -118 -72 C -126 -142, -78 -178, 0 -178 C 78 -178, 126 -142, 118 -72 Z" fill="#000000"/>
+    <g clip-path="url(#pronotum-clip)" fill="#FFFFFF">
+      <rect x="-12" y="-146" width="24" height="46" rx="4"/>
+    </g>
+
+    <!-- Clean white negative-space separator between head & pronotum -->
+    <path d="M -82 -184 Q 0 -158 82 -184 L 82 -164 Q 0 -138 -82 -164 Z" fill="#FFFFFF"/>
+
+    <!-- Elytra (armored wing-case shell) with clipped white cutouts -->
+    <path d="M -134 -26 C -144 108, -108 262, 0 302 C 108 262, 144 108, 134 -26 Z" fill="#000000"/>
+    <g clip-path="url(#elytra-clip)" fill="#FFFFFF">
+      <!-- Scutellum triangle -->
+      <polygon points="-26,-32 26,-32 0,14"/>
+      <!-- Crisp center split between left & right elytra -->
+      <rect x="-11" y="-36" width="22" height="352"/>
+      <!-- Lower geometric armor bands -->
+      <path d="M -150 118 Q 0 154 150 118 L 150 144 Q 0 180 -150 144 Z"/>
+      <path d="M -120 208 Q 0 236 120 208 L 120 232 Q 0 260 -120 232 Z"/>
+    </g>
+
+    <!-- Bold white gap separating pronotum and elytra -->
+    <rect x="-140" y="-66" width="280" height="28" fill="#FFFFFF"/>
+  </g>
+</svg>
