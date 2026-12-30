@@ -1,6 +1,6 @@
 ---
 name: release-and-perf-discipline
-description: Use before committing, opening a PR, or claiming a performance improvement in any repo to run quality gates, record machine specs and benchmarks, and keep docs aligned.
+description: Use before committing, opening a PR, or claiming a performance improvement in any repo to run quality gates, profile before optimizing, record machine specs and benchmarks, and keep docs aligned.
 ---
 
 Ship only what is measured, verified, and truthfully documented.
@@ -14,9 +14,9 @@ Ship only what is measured, verified, and truthfully documented.
 ## Workflow
 
 1. **Run the repository's full gate suite** (formatter, strict linter, type checker, tests) and fix every reported error — e.g., `cargo fmt/clippy/test`, `ruff/mypy/pytest`, or `eslint/tsc/vitest`.
-2. **Record real measurements for performance claims**:
-   - State exact machine specs (OS, CPU, RAM, build profile/commit).
-   - Compare against pre-declared gates; call differences inside measurement noise a **tie**.
+2. **Profile before optimizing**:
+   - Follow [references/performance-pragmatics.md](references/performance-pragmatics.md) (avoid N+1 queries, hot-loop allocations, serial independent I/O, and unbounded caches).
+   - State exact machine specs (OS, CPU, RAM, build profile/commit); call differences inside noise a **tie**.
 3. **Verify the real artifact**:
    - Smoke-test the built binary, CLI, API, or rendered screen — not only unit tests.
    - Review snapshot diffs by eye before committing.

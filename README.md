@@ -19,25 +19,27 @@ SCARAB works for **any repository and any programming language**. It gives codin
 - **Hardcoded constants & magic literals** mixed into business logic instead of separated config and named constants with units.
 - **Plaintext API keys & leaked secrets** committed in source code, tests, configs, or logs.
 - **AI slop** — bloated single-use wrappers, comments that restate the next line, speculative abstractions, filler prose, and fake fallbacks.
-- **Unbounded queues, buffers, payloads, and silent error catches** across async and I/O paths.
-- **Vibe-based prompt and tool changes** shipped without cache stability, strict schemas, output caps, or eval gates.
-- **Shallow code reviews** instead of severity-ranked findings grounded in real failure modes.
+- **Blind debugging** and missing root-cause regression tests.
+- **Unbounded queues, buffers, payloads, missing observability, and silent error catches**.
+- **Prompt injection, context rot, runaway LLM costs, and vibe-based changes** shipped without structured output validation or eval gates.
 
 ---
 
 ## Engineering Flow
 
 ```text
-0. design-orthogonality-and-contracts -> design brief (separated constants, contracts, invariants)
+0. design-orthogonality-and-contracts -> constants/config, contracts, API evolution, deps, patterns
 1. clean-code-and-readability         -> cohesive code, anti-AI-slop, check_complexity.py
-2. security-and-bounds                -> zero plaintext secrets, bounded resources, scan_hazards.py
-3. testing-and-refactoring            -> deterministic tests, safe refactors, snapshot review
-4. code-review-and-diff-hygiene       -> severity-ranked review report, clean commits
+2. security-and-bounds                -> zero secrets, bounds, structured logging, scan_hazards.py
+3. debugging-and-root-cause           -> reproduce, isolate (bisect), root-cause fix
+4. testing-and-refactoring            -> deterministic tests, safe refactors, snapshot review
+5. code-review-and-diff-hygiene       -> severity-ranked review report, clean commits
    ── AI engineering track ──
-5. prompt-and-tool-design             -> stable cache prefix, strict schemas, output caps
-6. agent-evals-and-gates              -> pre-registered eval gate, compare_eval_runs.py
+6. prompt-and-tool-design             -> cache prefix, strict schemas, structured outputs, trust bounds
+7. context-and-cost-engineering       -> context hierarchy, grounding, model routing, fallbacks
+8. agent-evals-and-gates              -> pre-registered eval gate, compare_eval_runs.py
    ── sign-off ──
-7. release-and-perf-discipline         -> quality gates, machine-recorded benches, doc sync
+9. release-and-perf-discipline         -> quality gates, Big-O/profiling, benches, doc sync
 ```
 
 See [docs/engineering-playbook.md](docs/engineering-playbook.md) for the full workflow and failure routing.
@@ -48,14 +50,16 @@ See [docs/engineering-playbook.md](docs/engineering-playbook.md) for the full wo
 
 | Stage | Skill | Track | Script (stdlib) | Purpose |
 | --- | --- | --- | --- | --- |
-| 0 | `design-orthogonality-and-contracts` | Software | — | Separate constants/config from logic; lock scope, DRY, Design by Contract, and reversibility. |
+| 0 | `design-orthogonality-and-contracts` | Software | — | Separate constants/config; DRY, contracts, design patterns, API evolution, dependency hygiene. |
 | 1 | `clean-code-and-readability` | Software | `scripts/check_complexity.py` | Crisp names, cohesive functions, shallow nesting, and strict anti-AI-slop discipline. |
-| 2 | `security-and-bounds` | Software | `scripts/scan_hazards.py` | Eliminate plaintext API keys/secrets, bound resources, enforce timeouts, and avoid silent errors. |
-| 3 | `testing-and-refactoring` | Software | — | Protect behavior with deterministic tests, small green refactors, and eye-reviewed snapshots. |
-| 4 | `code-review-and-diff-hygiene` | Software | — | Severity-ranked findings across SE & AI quality, concrete fixes, and single-purpose commits. |
-| 5 | `prompt-and-tool-design` | AI Eng | — | Minimal cache-friendly prompts, strict tool schemas, bounded outputs, and actionable errors. |
-| 6 | `agent-evals-and-gates` | AI Eng | `scripts/compare_eval_runs.py` | Pre-register eval gates, compare JSONL runs against baselines, and avoid small-suite noise traps. |
-| 7 | `release-and-perf-discipline` | Release | — | Run full quality gates, record machine specs for perf claims, and sync living docs. |
+| 2 | `security-and-bounds` | Software | `scripts/scan_hazards.py` | Zero plaintext secrets, bounded resources, timeouts, and structured observability/logging. |
+| 3 | `debugging-and-root-cause` | Software | — | Reproduce first, isolate faults (`git bisect`), fix root causes, lock with regression tests. |
+| 4 | `testing-and-refactoring` | Software | — | Deterministic tests, edge cases, small green refactors, and eye-reviewed snapshots. |
+| 5 | `code-review-and-diff-hygiene` | Software | — | Severity-ranked findings across SE & AI quality, concrete fixes, and single-purpose commits. |
+| 6 | `prompt-and-tool-design` | AI Eng | — | Minimal cache-friendly prompts, strict tool schemas, structured outputs, prompt-injection safety. |
+| 7 | `context-and-cost-engineering` | AI Eng | — | Context budget, anti-context-rot, verifiable grounding, model routing, timeouts, fallbacks. |
+| 8 | `agent-evals-and-gates` | AI Eng | `scripts/compare_eval_runs.py` | Pre-register eval gates, compare JSONL runs against baselines, avoid small-suite noise traps. |
+| 9 | `release-and-perf-discipline` | Release | — | Quality gates, Big-O & profiling pragmatics, machine-recorded benches, doc sync. |
 
 Each skill is self-contained: copying a single `skills/<skill-id>/` directory into another repository leaves its instructions, references, templates, and script fully functional.
 
@@ -103,7 +107,7 @@ Default destination paths:
 | Client | Skills (project / global) | Agents (project / global) |
 | --- | --- | --- |
 | Dragonfly | `.agents/skills` / `~/.agents/skills` | `.dragonfly/agents` / `~/.config/dragonfly/agents` |
-| OpenCode | `.opencode/skills` / `~/.config/opencode/skills` | `.opencode/agents` / `~/.config/opencode/agents` |
+| OpenCode | `.opencode/skills` / `~/.opencode/skills` | `.opencode/agents` / `~/.opencode/agents` |
 | Claude Code | `.claude/skills` / `~/.claude/skills` | `.claude/agents` / `~/.claude/agents` |
 | Antigravity | `.agents/skills` / `~/.gemini/config/skills` | *(skills only)* |
 | Codex | `.agents/skills` / `~/.agents/skills` | *(skills only)* |

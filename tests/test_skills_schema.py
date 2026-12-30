@@ -18,9 +18,11 @@ EXPECTED_SKILLS = {
     "design-orthogonality-and-contracts",
     "clean-code-and-readability",
     "security-and-bounds",
+    "debugging-and-root-cause",
     "testing-and-refactoring",
     "code-review-and-diff-hygiene",
     "prompt-and-tool-design",
+    "context-and-cost-engineering",
     "agent-evals-and-gates",
     "release-and-perf-discipline",
 }
