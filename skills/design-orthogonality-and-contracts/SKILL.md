@@ -26,7 +26,7 @@ Design the smallest orthogonal, reversible change before editing code.
 5. Apply **reversibility**, **tracer bullets**, and **YAGNI**:
    - Prefer thin end-to-end slices that can be compiled, tested, and reverted independently.
    - Keep external vendors, models, or UI frameworks behind narrow adapters; skip abstractions with a single caller.
-6. See [references/pragmatic-principles.md](references/pragmatic-principles.md) for concrete checks and anti-patterns.
+6. See [references/pragmatic-principles.md](references/pragmatic-principles.md) and [references/design-patterns.md](references/design-patterns.md) (Singleton, Builder, Factory, Strategy, Adapter, Observer, Decorator, State, Repository, DI — plus when *not* to use them).
 
 ## Stop rules
 
