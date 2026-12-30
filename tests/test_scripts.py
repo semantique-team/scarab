@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPLEXITY = ROOT / "skills/clean-code-and-readability/scripts/check_complexity.py"
-HAZARDS = ROOT / "skills/defensive-systems-and-concurrency/scripts/scan_hazards.py"
+HAZARDS = ROOT / "skills/security-and-bounds/scripts/scan_hazards.py"
 EVAL_CMP = ROOT / "skills/agent-evals-and-gates/scripts/compare_eval_runs.py"
 INSTALLER = ROOT / "install.sh"
 
@@ -36,6 +36,24 @@ class ScriptsTest(unittest.TestCase):
             self.assertIn("long-function", kinds)
             self.assertIn("bare-except", kinds)
 
+    def test_scan_hazards_flags_plaintext_secret_and_skips_placeholder(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "config.py"
+            cfg.write_text(
+                'API_KEY = "sk-live-1234567890abcdefghij"\n'
+                'EXAMPLE_KEY = "your-api-key-placeholder-here"\n',
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, str(HAZARDS), "--json", str(cfg)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            data = json.loads(proc.stdout)
+            self.assertEqual(data["count"], 1)
+            self.assertEqual(data["findings"][0]["severity"], "CRITICAL")
+
     def test_scan_hazards_flags_rust_prod_unwrap_but_skips_cfg_test(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             rs = Path(tmp) / "lib.rs"
@@ -59,7 +77,7 @@ class ScriptsTest(unittest.TestCase):
             )
             data = json.loads(proc.stdout)
             self.assertEqual(data["count"], 1)
-            self.assertEqual(data["findings"][0]["kind"], "rust-unwrap-expect")
+            self.assertEqual(data["findings"][0]["kind"], "panic-shortcut")
 
     def test_compare_eval_runs_detects_noise_warning(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

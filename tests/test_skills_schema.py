@@ -17,7 +17,7 @@ REQUIRED_SECTIONS = ("## When to use", "## Workflow", "## Stop rules", "## Hando
 EXPECTED_SKILLS = {
     "design-orthogonality-and-contracts",
     "clean-code-and-readability",
-    "defensive-systems-and-concurrency",
+    "security-and-bounds",
     "testing-and-refactoring",
     "code-review-and-diff-hygiene",
     "prompt-and-tool-design",
@@ -30,11 +30,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
         raise ValueError("missing opening YAML frontmatter delimiter '---'")
-    end_idx = None
-    for idx in range(1, len(lines)):
-        if lines[idx].strip() == "---":
-            end_idx = idx
-            break
+    end_idx = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
     if end_idx is None:
         raise ValueError("missing closing YAML frontmatter delimiter '---'")
     meta: dict[str, str] = {}
@@ -54,22 +50,17 @@ class SkillsSchemaTest(unittest.TestCase):
         dirs = {p.name for p in SKILLS_DIR.iterdir() if p.is_dir()}
         self.assertEqual(dirs, EXPECTED_SKILLS)
         for name in dirs:
-            self.assertRegex(name, KEBAB_RE, f"skill dir {name!r} must be lowercase kebab-case")
+            self.assertRegex(name, KEBAB_RE)
 
     def test_skill_frontmatter_budget_and_sections(self) -> None:
         for skill_dir in sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()):
             skill_md = skill_dir / "SKILL.md"
             self.assertTrue(skill_md.is_file(), f"missing {skill_md}")
             meta, body = parse_frontmatter(skill_md.read_text(encoding="utf-8"))
-            self.assertEqual(set(meta.keys()), {"name", "description"}, f"unexpected keys in {skill_md}")
-            self.assertEqual(meta["name"], skill_dir.name, f"name mismatch in {skill_md}")
-            self.assertTrue(meta["description"].startswith("Use "), f"description should start with 'Use ' in {skill_md}")
-            body_lines = body.splitlines()
-            self.assertLessEqual(
-                len(body_lines),
-                100,
-                f"{skill_md} body has {len(body_lines)} lines (limit 100)",
-            )
+            self.assertEqual(set(meta.keys()), {"name", "description"})
+            self.assertEqual(meta["name"], skill_dir.name)
+            self.assertTrue(meta["description"].startswith("Use "))
+            self.assertLessEqual(len(body.splitlines()), 100, f"{skill_md} exceeds 100 body lines")
             for heading in REQUIRED_SECTIONS:
                 self.assertIn(heading, body, f"missing {heading!r} in {skill_md}")
 
@@ -84,10 +75,7 @@ class SkillsSchemaTest(unittest.TestCase):
                 if not rel:
                     continue
                 resolved = (md_path.parent / rel).resolve()
-                self.assertTrue(
-                    resolved.exists(),
-                    f"broken relative link {target!r} in {md_path.relative_to(ROOT)}",
-                )
+                self.assertTrue(resolved.exists(), f"broken link {target!r} in {md_path.relative_to(ROOT)}")
 
     def test_readme_roster_matches_skills_dir(self) -> None:
         readme = README_PATH.read_text(encoding="utf-8")
@@ -98,8 +86,7 @@ class SkillsSchemaTest(unittest.TestCase):
 
     def test_scripts_do_not_import_across_skills(self) -> None:
         for script in SKILLS_DIR.rglob("*.py"):
-            text = script.read_text(encoding="utf-8")
-            self.assertNotIn("skills.", text, f"cross-skill import reference in {script}")
+            self.assertNotIn("skills.", script.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

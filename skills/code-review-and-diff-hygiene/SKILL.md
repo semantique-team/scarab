@@ -1,13 +1,13 @@
 ---
 name: code-review-and-diff-hygiene
-description: Use when reviewing a git diff, PR, or commit sequence to deliver severity-ranked findings, concrete fixes, and clean single-purpose commit hygiene without nitpicking or scope creep.
+description: Use when reviewing a git diff, PR, or commit sequence in any repo to catch bugs, plaintext secrets, hardcoded constants, AI slop, AI-engineering flaws, and missing tests without nitpicking.
 ---
 
 Find real defects first, explain *why* they matter, and propose the smallest concrete fix.
 
 ## When to use
 
-- Before opening a PR or merging a feature branch.
+- Before opening a PR or merging a feature branch in any repository.
 - When running a peer review or subagent review on changed files.
 - When splitting a large working tree into clean logical commits.
 
@@ -17,22 +17,23 @@ Find real defects first, explain *why* they matter, and propose the smallest con
    - Inspect `git diff` / `git status` and compare against the task goal and repo rules (`AGENTS.md`).
    - Check that unrelated files, debug prints, or stray edits did not sneak in.
 2. **Review in priority order** (see [references/review-rubric.md](references/review-rubric.md)):
-   1. Correctness & edge cases (silent bugs, off-by-one, broken invariants).
-   2. Security, bounds & concurrency (injection, unbounded buffers, locks across `.await`, panics).
-   3. Design & orthogonality (coupling, leaky abstractions, unnecessary complexity).
-   4. Tests & evals (missing regression test, flaky timing, unreviewed snapshot change).
-   5. Readability & naming (misleading names, deep nesting, dead code).
+   1. Correctness & security (silent bugs, **plaintext API keys/secrets**, injection, broken invariants).
+   2. Bounds & reliability (unbounded buffers/queues, missing timeouts, panics, lock hazards).
+   3. Architecture & Clean Code (hardcoded constants, DRY violations, coupling, deep nesting, dead code).
+   4. Anti-AI-slop (single-use wrappers, useless comments, fake fallbacks, bloated abstractions).
+   5. AI engineering quality (prompt cache stability, strict tool schemas, output caps, eval gates).
+   6. Tests & commit hygiene (missing regression test, flaky timing, unreviewed snapshots).
 3. **Report using [templates/review-report.md](templates/review-report.md)**:
-   - Tag every finding with `CRITICAL`, `MAJOR`, `MINOR`, or `NIT`, plus exact `file:line`.
-   - Include a concrete fix direction; do not write vague complaints ("consider refactoring").
+   - Tag every finding `CRITICAL`, `MAJOR`, `MINOR`, or `NIT`, with exact `file:line`.
+   - Give a concrete fix direction — never vague complaints ("consider refactoring").
 4. **Verify commit hygiene**:
-   - One logical change per commit; conventional commit prefix (`feat(scope): …`, `fix(scope): …`, `docs: …`, `bench: …`).
+   - One logical change per commit; conventional commit prefix (`feat(scope): …`, `fix(scope): …`, `docs: …`).
    - Never merge when any `CRITICAL` finding remains open.
 
 ## Stop rules
 
 - Stop if the diff is too large to review coherently — ask to split it into logical commits first.
-- Stop and block merge if any `CRITICAL` finding (correctness bug, data loss, panic path, security flaw) is unresolved.
+- Stop and block merge if any `CRITICAL` finding (correctness bug, plaintext secret, data loss, panic path, security flaw) is unresolved.
 - Stop manufacturing `NIT` findings when the diff is clean; explicitly approve clean code.
 
 ## Handoff
